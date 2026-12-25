@@ -24,7 +24,8 @@ const Voice = {
   find(lang) {
     const norm = v => v.lang.replace("_", "-").toLowerCase(), order = lang === "hi" ? ["hi-in", "hi"] : ["en-in", "en-gb", "en-us", "en"];
     for (const o of order) {
-      const m = this.list.filter(v => norm(v).startsWith(o));
+      /* voices built into the device first: they work offline and keep her name private */
+      const all = this.list.filter(v => norm(v).startsWith(o)), own = all.filter(v => v.localService), m = own.length ? own : all;
       if (m.length) return m.find(v => /enhanced|premium|google|natural/i.test(v.name)) || m.find(v => v.default) || m[0];
     }
   },
@@ -35,9 +36,10 @@ const Voice = {
     if (!window.speechSynthesis) return;
     if (!this.list.length) this.load();
     await new Promise(r => setTimeout(r, 40));
-    for (const [lang, text] of parts) {
+    for (let [lang, text] of parts) {
       if (mine !== this.token || !text) continue;
       const v = this.find(lang);
+      if (state.name && !v?.localService) text = text.replaceAll(", " + state.name, ""); /* never send her name to an online voice */
       if (lang === "hi" && this.list.length && !v) continue;
       await new Promise(done => {
         const u = this.current = new SpeechSynthesisUtterance(text);
