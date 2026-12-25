@@ -59,9 +59,9 @@ const both = (en, hi) => state.lang === "en" ? [["en", en]] : state.lang === "hi
 const say = (en, hi) => Voice.say(both(en, hi));
 /* the short name of an item, used when it is tapped or matched */
 const nameParts = x => x.kind === "en" ? [["en", x.glyph + "."]] : x.kind === "hi" ? [["hi", x.glyph]] : both(x.en, x.hi);
-/* the full introduction used on learning cards */
-const introParts = x => x.kind === "en" ? [["en", x.glyph + "."], ["en", `${x.glyph}, for ${x.word}`]]
-  : x.kind === "hi" ? (x.word ? [["hi", x.glyph], ["hi", `${x.glyph} से ${x.word}`]] : [["hi", x.glyph]])
+/* the full introduction used on learning cards: the letter is spoken once only, "A for Apple" */
+const introParts = x => x.kind === "en" ? [["en", `${x.glyph}, for ${x.word}`]]
+  : x.kind === "hi" ? [["hi", x.word ? `${x.glyph} से ${x.word}` : x.glyph]]
   : x.s ? [...both(x.en, x.hi), ["en", x.s]] : both(x.en, x.hi);
 const PRAISE = [["Well done", "शाबाश"], ["Very good", "बहुत अच्छे"], ["Wonderful", "बहुत बढ़िया"], ["You did it", "वाह"]];
 const praiseParts = () => { const [e, h] = pick(PRAISE), n = state.name ? ", " + state.name : ""; return both(e + n + "!", h + n + "!"); };

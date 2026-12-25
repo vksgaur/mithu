@@ -1,12 +1,11 @@
 /* All learning content. To add a word: copy a row -> it("picture","English","हिन्दी") */
 const it = (e, en, hi, x = {}) => ({ e, en, hi, ...x });
 
-const EN_WORDS = "Apple🍎 Ball⚽ Cat🐱 Dog🐶 Elephant🐘 Fish🐟 Grapes🍇 Hen🐔 Ice-cream🍦 Jeep🚙 Kite🪁 Lion🦁 Monkey🐵 Nest🪺 Orange🍊 Parrot🦜 Queen👸 Rabbit🐰 Sun🌞 Tiger🐯 Umbrella☂️ Van🚐 Watch⌚ Xylophone🎹 Yak🐂 Zebra🦓".split(" ");
-const LETTERS = EN_WORDS.map(w => {
-  const word = w.match(/^[A-Za-z-]+/)[0];
-  return { id: word[0], glyph: word[0], small: word[0].toLowerCase(), word, e: w.slice(word.length), kind: "en" };
-});
-LETTERS[23].e = "🎶";
+const LETTERS = [
+  ["Apple","🍎"], ["Ball","⚽"], ["Cat","🐱"], ["Dog","🐶"], ["Elephant","🐘"], ["Fish","🐟"], ["Goat","🐐"], ["Hen","🐔"], ["Ice cream","🍦"],
+  ["Jug","svg:jug"], ["Kite","🪁"], ["Lion","🦁"], ["Monkey","🐵"], ["Nose","👃"], ["Orange","🍊"], ["Parrot","🦜"], ["Queen","👸"], ["Rabbit","🐰"],
+  ["Sheep","🐑"], ["Tiger","🐯"], ["Umbrella","☂️"], ["Van","🚐"], ["Watch","⌚"], ["X-ray","🩻"], ["Yak","svg:yak"], ["Zebra","🦓"],
+].map(([word, e]) => ({ id: word[0], glyph: word[0], small: word[0].toLowerCase(), word, e, kind: "en" }));
 
 const hl = (glyph, word, e) => ({ id: glyph, glyph, word, e, kind: "hi" });
 const SWAR = [
