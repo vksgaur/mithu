@@ -44,8 +44,13 @@ h1,h2,p{margin:0;text-wrap:balance}
 .card h2{font-size:clamp(26px,min(7.5vw,6vh),54px);line-height:1.15;text-align:center}.card h2 [lang=hi]{display:block;color:var(--c)}
 .gl{font:700 clamp(90px,min(30vw,25vh),220px)/1 var(--let);color:var(--c);display:flex;gap:.2em}.gl.hi{font-family:var(--f);line-height:1.15}.gl .sm{color:var(--ink)}.gl b{font-weight:700}
 .huge{font-size:clamp(130px,min(44vw,36vh),300px)}
-.count{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:560px}.count button{padding:4px;border-radius:18px;transition:.2s}.count .on{background:var(--sun);transform:scale(1.06)}.count.c5 .pic{font-size:clamp(50px,min(14vw,10vh),84px)}.count.c10 .pic{font-size:clamp(38px,min(10.5vw,8vh),68px)}.count.c20 .pic{font-size:clamp(26px,min(7vw,5vh),46px)}
-.paintdrop{width:min(46vw,30vh);aspect-ratio:1;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;box-shadow:inset 0 0 0 3px #2b1b4d22}.things{display:flex;gap:.25em;font-size:clamp(44px,min(13vw,11vh),92px)}
+/* number cards: pictures sit in rows of five (ten when there is width) and always shrink to fit the space left */
+.nhead{display:flex;align-items:center;justify-content:center;gap:.35em;flex:none;font-size:40px}.numcard .gl{font-size:clamp(76px,min(26vw,17vh),170px)}.numcard h2{text-align:left}
+.count{flex:1 1 0;min-height:0;min-width:0;width:100%;container-type:size;display:grid;place-items:center}
+.ten{--cols:min(5,var(--n));--rows:var(--r5);--z:min(100cqw/var(--cols),100cqh/var(--rows),120px);display:grid;grid-template-columns:repeat(var(--cols),var(--z));grid-auto-rows:var(--z)}
+@container (min-aspect-ratio:2/1){.many .ten{--cols:10;--rows:var(--r10)}}
+.ten button{display:grid;place-items:center;border-radius:26%;transition:background .2s;font-size:calc(var(--z)*.74)}.ten .on{background:var(--sun)}
+.paintdrop{width:min(46vw,23vh);aspect-ratio:1;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;box-shadow:inset 0 0 0 3px #2b1b4d22}.things{display:flex;gap:.25em;font-size:clamp(44px,min(13vw,11vh),92px)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;height:100%}.pair button{border-radius:26px;background:#f3ecff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:clamp(70px,min(24vw,24vh),170px)}.pair button+button{background:#ffeecb}.pair .Small .pic,.pair .Light .pic{font-size:.5em}
 .week{display:flex;gap:4px}.week i{font-style:normal;font-size:clamp(20px,5.4vw,36px);padding:5px;border-radius:14px;opacity:.45}.week .on{background:var(--sun);opacity:1}
 .tip{font-weight:500;font-size:clamp(14px,2.4vw,18px);max-width:640px;text-align:center;background:#0000002e;border-radius:16px;padding:7px 16px}.tip b{color:var(--sun)}
@@ -101,5 +106,15 @@ h1,h2,p{margin:0;text-wrap:balance}
 .set input{font:inherit;color:inherit;padding:9px 14px;border:2px solid #2b1b4d44;border-radius:14px;background:#fff;width:210px;min-height:44px;user-select:text;-webkit-user-select:text}
 .prog{display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center;font-variant-numeric:tabular-nums}.prog div{height:14px;border-radius:7px;background:#2b1b4d1c;overflow:hidden}.prog div i{display:block;height:100%;background:var(--leaf)}.link{text-decoration:underline;min-height:44px;color:#a81f1f}.warn{background:#ffe0b8;border-radius:16px;padding:12px 16px}
 @media(max-width:560px){.cardrow{position:relative}.nav{position:absolute;bottom:14px;z-index:2;background:var(--c);color:#fff}#pv{left:14px}#nx{right:14px}.card{padding-bottom:84px}.hero{flex-wrap:nowrap}.today{padding:12px}.go{display:none}.gate{width:44px;height:44px}}
-@media(max-height:520px){.tip{display:none}.foot{flex-direction:column;flex-wrap:nowrap;gap:8px}.cards{flex-direction:row}.bignum{font-size:84px}.prompt{min-height:44px}.jigs,.piece{--s:52vh}.stage:has(.jigs){flex-direction:row;flex-wrap:wrap}.path{grid-template-columns:repeat(6,1fr)}.path button{width:13vw}}
+@media(max-height:520px){.stage.cards{align-items:stretch}.cards .foot{align-self:center}.numcard{flex-direction:row}.numcard .count{align-self:stretch}.nhead{flex-direction:column;gap:0;min-width:24%}.numcard h2{text-align:center}.tip{display:none}.foot{flex-direction:column;flex-wrap:nowrap;gap:8px}.cards{flex-direction:row}.bignum{font-size:84px}.prompt{min-height:44px}.jigs,.piece{--s:52vh}.stage:has(.jigs){flex-direction:row;flex-wrap:wrap}.path{grid-template-columns:repeat(6,1fr)}.path button{width:13vw}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* keep the hardest rounds on screen */
+.feed .mouth{max-width:50vw;min-width:0}.feed .mithu{width:100%}.feed .bignum{font-size:clamp(70px,18vw,160px)}
+@media(orientation:portrait) and (max-height:600px){.path{gap:12px 10px;padding-top:12px}.path button{width:min(34vw,15vh)}}
+@media(orientation:landscape){.picker{width:100%;justify-content:center;grid-template-columns:repeat(5,minmax(0,190px))}.picker button{font-size:clamp(34px,6.5vw,72px)}}
+@media(max-height:520px){
+.area:has(.feed){flex-direction:row;align-items:stretch}.area .feed{flex:1 1 45%}.feed .mouth{max-width:24vw}.feed .bignum{font-size:84px}.area:has(.feed) .tray{flex:1 1 55%;align-content:center;font-size:52px;min-height:0}
+.area:has(.moveIcon){flex-direction:row;gap:28px}.moveIcon{font-size:34vh}.moveT{font-size:32px;flex:0 1 auto}
+.g-sort .stage{flex-direction:row;align-items:stretch}.g-sort .dotsbar{flex-direction:column}.g-sort .one{flex:0 0 26%;min-height:0;align-items:center;font-size:72px}.basket{border-radius:28px;font-size:17px}.basket>.pic{font-size:48px}.basket .in{font-size:40px}
+}

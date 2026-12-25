@@ -96,7 +96,7 @@ ROUTES.learn = (id, params) => {
     st.innerHTML = `<div class="cardrow"><button class="round nav" id="pv" aria-label="Previous">${ICON.prev}</button><div class="card" id="card"></div><button class="round nav" id="nx" aria-label="Next">${ICON.next}</button></div>
       <p class="tip"><b>Do together</b> ${esc(T.tip)}</p>
       <div class="row foot">${params.only ? `<button class="big" id="ok" aria-label="Done">${ICON.tick}</button>` : `<button class="round" id="gr" aria-label="See all">${ICON.grid}</button>${T.game ? `<button class="round" id="fi" aria-label="Find game">${ICON.find}</button>` : ""}${["num", "abc", "swar", "vyan"].includes(id) ? `<button class="round" id="wr" aria-label="Write it">${ICON.pen}</button>` : ""}`}</div>`;
-    const c = $("#card"); c.innerHTML = cardFace(x); wireCard(c, x, speak);
+    const c = $("#card"); c.classList.toggle("numcard", x.kind === "num"); c.innerHTML = cardFace(x); wireCard(c, x, speak);
     $("#pv").style.visibility = i ? "" : "hidden"; if (params.only) $("#nx").style.visibility = "hidden";
     $("#pv").onclick = () => { sfx.tap(); i--; card(); };
     $("#nx").onclick = () => { sfx.tap(); if (i < items.length - 1) { i++; card(); } else finish(params); };
@@ -116,7 +116,7 @@ ROUTES.learn = (id, params) => {
 function cardFace(x) {
   if (x.kind === "en") return `<div class="gl"><b>${x.glyph}</b><b class="sm">${x.small}</b></div>${pic(x.e)}<h2>${x.word}</h2>`;
   if (x.kind === "hi") return `<div class="gl hi" lang="hi"><b>${x.glyph}</b></div>${pic(x.e)}${x.word ? `<h2 lang="hi">${x.word}</h2>` : ""}`;
-  if (x.kind === "num") return `<div class="gl"><b>${x.glyph}</b></div><h2>${label(x)}</h2><div class="count c${x.n > 10 ? 20 : x.n > 5 ? 10 : 5}">${Array.from({ length: x.n }, () => `<button aria-label="Count">${pic(x.e)}</button>`).join("")}</div>`;
+  if (x.kind === "num") return `<div class="nhead"><div class="gl"><b>${x.glyph}</b></div><h2>${label(x)}</h2></div><div class="count ${x.n > 10 ? "many" : ""}" style="--n:${x.n};--r5:${Math.ceil(x.n / 5)};--r10:${Math.ceil(x.n / 10)}"><div class="ten">${Array.from({ length: x.n }, () => `<button aria-label="Count">${pic(x.e)}</button>`).join("")}</div></div>`;
   if (x.kind === "color") return `<div class="paintdrop" style="background:${x.hex}"></div><div class="things">${[...new Intl.Segmenter().segment(x.things)].map(s => pic(s.segment)).join("")}</div><h2>${label(x)}</h2>`;
   if (x.kind === "pair") return `<div class="pair">${[x.a, x.b].map(p => `<button class="${p.en}">${pic(p.e)}<h2>${label(p)}</h2></button>`).join("")}</div>`;
   if (x.kind === "day") return `<div class="week">${topic("day").items.map(d => `<i class="${d === x ? "on" : ""}">${pic(d.e)}</i>`).join("")}</div>${pic(x.e, "huge")}<h2>${label(x)}</h2>`;
