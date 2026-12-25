@@ -4,7 +4,7 @@ ROUTES.play = (id, params) => PLAY[id] ? PLAY[id](params) : go("#/");
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function sayThen(parts, f, min = 900) { let dead = false; onLeave(() => dead = true); await Promise.all([Voice.say(parts), wait(min)]); if (!dead) f(); }
 const gscreen = (id, params, extra = {}) => { const g = game(id); return screen({ cls: "g-" + id, color: g.color, title: label(g), back: params.plan !== undefined ? "#/plan" : "#/", ...extra }); };
-const usable = () => TOPICS.filter(t => t.game && !(state.lang === "en" && ["swar", "vyan"].includes(t.id)) && !(state.lang === "hi" && t.id === "abc"));
+const usable = () => TOPICS.filter(t => t.game && inLang(t));
 const PICT = () => ["fru", "veg", "pet", "wil", "bir", "veh"].map(topic);
 const level = (k, lo, hi) => clamp(state.level[k] ?? lo, lo, hi);
 const levelUp = (k, clean, lo, hi) => { state.level[k] = clamp((state.level[k] ?? lo) + (clean ? .5 : -.5), lo, hi); save(); };
@@ -42,7 +42,7 @@ PLAY.find = params => {
   const T = topic(params.topic) || pick([...PICT(), topic("col"), topic("shp")]), used = [];
   rounds("find", params, 5, (area, i, next) => {
     const n = Math.floor(level("find." + T.id, 2, 4)), pool = (T.id === "num" ? T.items.slice(0, n > 3 ? 20 : 10) : T.items).filter(x => x.word !== "");
-    const fresh = shuffle(pool.filter(x => !used.includes(x))), missed = x => { const q = state.quiz[T.id]?.[x.id]; return q ? q[1] - q[0] : 0; };
+    const fresh = shuffle(pool.filter(x => !used.includes(x))), missed = x => { const q = state.quiz[sideKey(T.id)]?.[x.id]; return q ? q[1] - q[0] : 0; };
     const target = fresh.sort((a, b) => missed(b) - missed(a))[rnd(3)] || pick(pool); used.push(target);
     const opts = shuffle([target, ...shuffle(pool.filter(x => x !== target)).slice(0, n - 1)]);
     const ask = () => Voice.say(target.kind === "en" ? [["en", "Show me the letter"], ["en", target.glyph + "."]] : target.kind === "hi" ? [["hi", "ढूँढो"], ["hi", target.glyph]] : both(`Show me, ${target.en}`, `ढूँढो, ${target.hi}`));
@@ -56,7 +56,7 @@ PLAY.find = params => {
 /* ---------- Trace ---------- */
 const TSETS = [{ id: "lines", glyph: "〰︎", en: "Lines", hi: "रेखाएँ" }, { id: "num", glyph: "123", en: "Numbers", hi: "अंक" }, { id: "abc", glyph: "ABC", en: "Letters", hi: "ए बी सी" }, { id: "swar", glyph: "अ आ", en: "Hindi vowels", hi: "स्वर" }, { id: "vyan", glyph: "क ख", en: "Hindi letters", hi: "व्यंजन" }];
 PLAY.trace = params => {
-  if (!params.set) return pickerScreen("trace", params, TSETS, "#/play/trace?set=");
+  if (!params.set) return pickerScreen("trace", params, TSETS.filter(inLang), "#/play/trace?set=");
   let list = params.set === "lines" ? LINES : params.set === "num" ? NUMBERS.slice(0, 9) : topic(params.set).items;
   if (params.only) list = list.filter(x => x.id === params.only);
   let start = params.from ? Math.max(0, list.findIndex(x => x.id === params.from)) : params.only ? 0 : (state.level["trace." + params.set] || 0) % list.length;

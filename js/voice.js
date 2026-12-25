@@ -1,5 +1,7 @@
 /* Family voice recordings. Saved only on this device; Mithu's voice fills in for anything not recorded. */
-TOPICS.forEach(t => t.items.forEach(x => x.key = t.id + ":" + x.id));
+/* each word has an English clip and a separate Hindi clip; letters belong to one language already */
+TOPICS.forEach(t => t.items.forEach(x => Object.defineProperty(x, "key", { enumerable: true, get: () => t.id + ":" + x.id + (["abc", "swar", "vyan"].includes(t.id) ? "" : "@" + state.lang) })));
+const myClips = () => TOPICS.filter(inLang).reduce((n, t) => n + t.items.filter(x => Rec.have.has(x.key)).length, 0);
 
 const Rec = {
   have: new Set(), db: null, cache: new Map(), src: null, RATE: 24000,
@@ -50,17 +52,17 @@ const session = type => { try { if (navigator.audioSession) navigator.audioSessi
 session("playback"); /* newer iPhones: recordings and effects play even in silent mode */
 
 /* ---------- recording screen for grown-ups ---------- */
-ROUTES.record = (tid = "abc") => {
-  const T = topic(tid) || topic("abc"), items = T.items; let i = Math.max(0, items.findIndex(x => !Rec.have.has(x.key))), stream = null, mr = null, limit, busy = false, gone = false;
+ROUTES.record = tid => {
+  const side = state.lang === "hi" ? "Hindi" : "English", asked = topic(tid), T = asked && inLang(asked) ? asked : topic(state.lang === "hi" ? "swar" : "abc"), items = T.items; let i = Math.max(0, items.findIndex(x => !Rec.have.has(x.key))), stream = null, mr = null, limit, busy = false, gone = false;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-  const words = x => introBase(x).filter(p => p[1] !== x.s).map(p => p[1].replace(/^(\S+), for /, "$1 for ")).join(", ");
-  app.innerHTML = `<div class="pwrap"><main class="parents record"><header class="bar"><button class="round" id="back" aria-label="Back">${ICON.prev}</button><h1>Record your voice</h1></header>
+  const words = x => introBase(x).filter(p => p[1] !== x.s && p[1] !== x.sh).map(p => p[1].replace(/^(\S+), for /, "$1 for ")).join(", ");
+  app.innerHTML = `<div class="pwrap"><main class="parents record"><header class="bar"><button class="round" id="back" aria-label="Back">${ICON.prev}</button><h1>Record in ${side}</h1></header>
     ${ios && !installed ? `<p class="warn"><b>Add Mithu to the Home Screen first.</b> The installed app keeps its own recordings, and Safari can delete them if the page isn't opened for a week. Tap Share, then Add to Home Screen, and record there.</p>` : ""}
-    <div class="set"><label for="tp">Topic</label><select id="tp">${TOPICS.map(t => `<option value="${t.id}" ${t === T ? "selected" : ""}>${t.en}</option>`).join("")}</select></div>
+    <div class="set"><label for="tp">Topic</label><select id="tp">${TOPICS.filter(inLang).map(t => `<option value="${t.id}" ${t === T ? "selected" : ""}>${t.en}</option>`).join("")}</select></div>
     <section class="booth"><div class="bcard" id="bc"></div><p class="bsay" id="bs"></p><button class="mic" id="mic"><i></i><span></span></button><p class="bmsg" id="bm" role="status"></p>
     <div class="seg"><button id="pv">Previous</button><button id="ply">Play</button><button id="del">Delete</button><button id="nx">Next</button></div></section>
     <p id="cnt"></p><div class="chips"></div>
-    <p>Recordings stay on this device. They are not uploaded, so record on each phone or iPad she uses. Anything you skip is spoken by Mithu.</p></main></div>`;
+    <p>Recordings stay on this device. They are not uploaded, so record on each phone or iPad she uses. Anything you skip is spoken by Mithu. You are recording the ${side} side; to record the other language, switch the language in the grown-ups' corner first.</p></main></div>`;
   const msg = t => { if (!gone) $("#bm").textContent = t; };
   const mic = on => { const b = $("#mic"); if (!b) return; b.classList.toggle("live", on); $("span", b).textContent = on ? "Tap when finished" : Rec.have.has(items[i].key) ? "Record again" : "Tap and speak"; };
   const draw = () => {

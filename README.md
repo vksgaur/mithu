@@ -1,6 +1,6 @@
 # Mithu: learn and play
 
-A talking parrot teaches a 3 to 5 year old numbers, ABC, Hindi letters, colours, shapes, fruits, vegetables, animals and more, with 14 hands-on activities. English and Hindi.
+A talking parrot teaches a 3 to 5 year old numbers, ABC, Hindi letters, colours, shapes, fruits, vegetables, animals and more, with 14 hands-on activities. It has a separate English side and Hindi side that never mix.
 
 - Plain HTML, CSS and JavaScript. No build step, no accounts, no ads, no tracking.
 - Progress is saved only on the device being used.

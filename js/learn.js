@@ -14,20 +14,23 @@ let tab = "learn";
 ROUTES[""] = () => {
   app.className = "home";
   const hour = new Date().getHours(), hi = hour < 12 ? ["Good morning", "सुप्रभात"] : hour < 17 ? ["Hello", "नमस्ते"] : ["Good evening", "शुभ संध्या"];
-  app.innerHTML = `<header class="hero"><button class="mbtn" id="mithu" aria-label="Mithu the parrot">${MITHU}</button>
-    <button class="today" id="today"><span class="tl"><b>${label({ en: "Today with Mithu", hi: "आज का सफ़र" })}</b><span class="stops">${planSteps().map((s, i) => `<i class="${i < state.plan.step ? "done" : ""}">${s.icon}</i>`).join("")}</span></span><span class="go">${ICON.next}</span></button>
-    <button class="round gate" id="gate" aria-label="Grown-ups: press and hold">${ICON.gear}</button></header>
+  app.innerHTML = `<div class="top"><button class="langsw" id="lang" aria-label="Grown-ups: press and hold to switch between English and Hindi"><span class="${state.lang === "en" ? "on" : ""}">English</span><span lang="hi" class="${state.lang === "hi" ? "on" : ""}">हिन्दी</span></button>
+    <button class="round gate" id="gate" aria-label="Grown-ups: press and hold">${ICON.gear}</button></div>
+    <header class="hero"><button class="mbtn" id="mithu" aria-label="Mithu the parrot">${MITHU}</button>
+    <button class="today" id="today"><span class="tl"><b>${label({ en: "Today with Mithu", hi: "आज का सफ़र" })}</b><span class="stops">${planSteps().map((s, i) => `<i class="${i < state.plan.step ? "done" : ""}">${s.icon}</i>`).join("")}</span></span><span class="go">${ICON.next}</span></button></header>
     <main class="tiles" id="tiles"></main>
     <nav class="tabs">${[["learn", "📚", "Learn", "सीखो"], ["play", "🎲", "Play", "खेलो"], ["book", "🌟", "Stickers", "स्टिकर"]].map(t => `<button data-t="${t[0]}">${pic(t[1])}<span>${label({ en: t[2], hi: t[3] })}</span></button>`).join("")}</nav>`;
   $("#mithu").onclick = () => { sfx.good(); const n = state.name ? ", " + state.name : ""; say(hi[0] + n + "!", hi[1] + n + "!"); };
   $("#today").onclick = () => { sfx.tap(); go("#/plan"); };
   holdButton($("#gate"), () => go("#/parents"));
+  holdButton($("#lang"), () => { setLang(state.lang === "hi" ? "en" : "hi"); render(); say("Hello! Let's speak English!", "नमस्ते! चलो, हिंदी में बोलें!"); if (Voice.list.length && !Voice.find(state.lang)) toast("No Hindi voice on this device. See the grown-ups' corner."); });
+  $("#lang").addEventListener("click", () => toast("Grown-ups: press and hold to switch"));
   $("#gate").addEventListener("click", () => toast("Grown-ups: press and hold"));
   const show = () => {
     $$(".tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.t === tab));
     const box = $("#tiles"); box.className = "tiles " + tab; box.innerHTML = "";
     if (tab === "book") return stickerBook(box);
-    (tab === "learn" ? TOPICS : GAMES).forEach(t => {
+    (tab === "learn" ? TOPICS.filter(inLang) : GAMES).forEach(t => {
       const b = el(`<button class="tile" style="--c:${t.color}"><span class="ti ${t.dark ? "shade" : ""}">${t.glyph ? `<span class="tg">${t.glyph}</span>` : pic(t.icon)}</span><span class="tn">${label(t)}</span></button>`);
       b.onclick = () => { sfx.tap(); go(`#/${tab}/${t.id}`); }; box.append(b);
     });
@@ -48,13 +51,11 @@ function stickerBook(box) {
 /* ---------- a short guided path: body, letter, writing, counting, Hindi, game ---------- */
 function planSteps() {
   const n = state.plan.n, L = LETTERS[n % 26], hiAll = [...SWAR, ...VYANJAN].filter(x => x.word), H = hiAll[n % hiAll.length], ht = SWAR.includes(H) ? "swar" : "vyan", num = (n % 5) + 1 + (Math.floor(n / 5) % 2) * 5;
+  const hi = state.lang === "hi", set = hi ? ht : "abc", only = encodeURIComponent(hi ? H.id : L.id), glyph = (hi ? H : L).glyph, g = ["find", "shadow", "memory", "sort", "puzzle", "pop", "pattern", "dots", "odd"][n % 9];
   const steps = [
-    { icon: "🐸", to: "#/play/move?n=2", en: "Move", hi: "उछलो-कूदो" },
-    { icon: L.glyph, to: `#/learn/abc?only=${L.id}`, en: "New letter", hi: "नया अक्षर" }, { icon: "✏️", to: `#/play/trace?set=abc&only=${L.id}`, en: "Write it", hi: "लिखो" },
-    { icon: String(num), to: `#/play/feed?count=${num}`, en: "Count", hi: "गिनो" }, { icon: H.glyph, to: `#/play/trace?set=${ht}&only=${encodeURIComponent(H.id)}`, en: "Hindi letter", hi: "हिंदी अक्षर" },
+    { icon: "🐸", to: "#/play/move?n=2", en: "Move", hi: "उछलो-कूदो" }, { icon: glyph, to: `#/learn/${set}?only=${only}`, en: "New letter", hi: "नया अक्षर" }, { icon: "✏️", to: `#/play/trace?set=${set}&only=${only}`, en: "Write it", hi: "लिखो" },
+    { icon: String(num), to: `#/play/feed?count=${num}`, en: "Count", hi: "गिनो" }, { icon: game(g).icon, to: `#/play/${g}?`, en: game(g).en, hi: game(g).hi },
   ];
-  const g = ["find", "shadow", "memory", "sort", "puzzle", "pop", "pattern", "dots", "odd"][n % 9]; steps.push({ icon: game(g).icon, to: `#/play/${g}?`, en: game(g).en, hi: game(g).hi });
-  if (state.lang === "en") steps.splice(4, 1);
   return steps.map((s, i) => ({ ...s, to: s.to + (s.to.endsWith("?") ? "" : "&") + "plan=" + i }));
 }
 ROUTES.plan = () => {
@@ -87,14 +88,14 @@ function reward(again) {
 
 /* ---------- learning cards ---------- */
 ROUTES.learn = (id, params) => {
-  const T = topic(id); if (!T) return go("#/");
+  const T = topic(id); if (!T || !inLang(T)) return go("#/");
   const items = params.only ? T.items.filter(x => x.id === params.only) : T.items; let i = 0, grid = false;
   const st = screen({ cls: "learn", color: T.color, title: label(T), back: params.plan !== undefined ? "#/plan" : "#/", repeat: () => speak() });
   const speak = () => Voice.say(introParts(items[i]));
   const card = () => {
     const x = items[i]; markSeen(id, x.id); st.className = "stage cards";
     st.innerHTML = `<div class="cardrow"><button class="round nav" id="pv" aria-label="Previous">${ICON.prev}</button><div class="card" id="card"></div><button class="round nav" id="nx" aria-label="Next">${ICON.next}</button></div>
-      <p class="tip"><b>Do together</b> ${esc(T.tip)}</p>
+      <p class="tip"><b>${label({ en: "Do together", hi: "साथ में करो" })}</b> ${label({ en: T.tip, hi: T.tipHi })}</p>
       <div class="row foot">${params.only ? `<button class="big" id="ok" aria-label="Done">${ICON.tick}</button>` : `<button class="round" id="gr" aria-label="See all">${ICON.grid}</button>${T.game ? `<button class="round" id="fi" aria-label="Find game">${ICON.find}</button>` : ""}${["num", "abc", "swar", "vyan"].includes(id) ? `<button class="round" id="wr" aria-label="Write it">${ICON.pen}</button>` : ""}`}</div>`;
     const c = $("#card"); c.classList.toggle("numcard", x.kind === "num"); c.innerHTML = cardFace(x); wireCard(c, x, speak);
     $("#pv").style.visibility = i ? "" : "hidden"; if (params.only) $("#nx").style.visibility = "hidden";

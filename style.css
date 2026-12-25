@@ -17,7 +17,7 @@ h1,h2,p{margin:0;text-wrap:balance}
 .today{flex:1;min-width:0;background:var(--leaf);color:#fff;border-radius:26px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 7px 0 #0b5c34}
 .today:active{transform:translateY(6px);box-shadow:0 1px 0 #0b5c34}
 .tl{flex:1;min-width:0}.tl b{display:block;font-size:clamp(18px,3.4vw,30px);line-height:1.1}
-.stops{display:flex;gap:5px;margin-top:9px}.stops i{font-style:normal;flex:0 1 44px;aspect-ratio:1;min-width:0;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;font-size:clamp(13px,2.6vw,21px);line-height:1}.stops i.done{background:var(--sun)}
+.stops{display:flex;gap:5px;margin-top:9px}.stops i{font-style:normal;flex:0 1 44px;aspect-ratio:1;min-width:0;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;font-size:clamp(13px,2.6vw,21px);line-height:1}.stops i.done{background:var(--sun);color:var(--ink)}
 .go{width:52px;height:52px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;flex:none}.go svg{width:32px}
 .gate{align-self:flex-start;width:48px;height:48px;background:#ffffff80;color:var(--ink);box-shadow:none;position:relative}.gate svg{width:26px}
 .gate::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:5px solid var(--leaf);opacity:0;transform:scale(.7)}.gate.holding::after{opacity:1;transform:scale(1.15);transition:transform 2s linear}
@@ -126,3 +126,9 @@ h1,h2,p{margin:0;text-wrap:balance}
 .mic{display:flex;align-items:center;gap:14px;background:#c8232c;color:#fff;border-radius:40px;padding:14px 30px 14px 20px;font-size:21px;font-weight:700;min-height:68px}.mic i{width:30px;height:30px;border-radius:50%;background:#fff;transition:border-radius .2s}.mic.live{background:var(--ink)}.mic.live i{border-radius:7px;background:#ff5c63;animation:pulse .9s infinite}
 .seg button:disabled{opacity:.4;cursor:default}.mic:disabled{opacity:.6}.booth .seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:420px}.booth .seg button{padding:9px 2px;font-size:clamp(14px,4vw,18px)}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:10px 0 24px;--c:#2b1b4d}.chips button{aspect-ratio:1;border-radius:14px;background:#2b1b4d12;font-size:27px;display:grid;place-items:center;border:3px solid transparent}.chips .has{background:#bfe8c4}.chips [aria-current=true]{border-color:var(--ink)}
+
+/* English side is sunny yellow, Hindi side is marigold, so grown-ups can tell at a glance */
+body.hindi{background:#ffa95c}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px}.top .gate{align-self:center}
+.langsw{position:relative;overflow:hidden;display:flex;background:#ffffff80;border-radius:26px;padding:4px;font-size:17px;line-height:1.2}.langsw span{position:relative;z-index:1;padding:9px 18px;border-radius:22px;opacity:.65}.langsw .on{background:var(--ink);color:#fff;opacity:1}
+.langsw::before{content:"";position:absolute;inset:0;background:var(--leaf);transform:scaleX(0);transform-origin:left}.langsw.holding::before{transform:none;transition:transform 2s linear}
