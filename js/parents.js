@@ -11,6 +11,7 @@ ROUTES.parents = () => {
   <div class="set"><span>Mithu gets sleepy after</span>${seg("timer", [[10, "10 min"], [20, "20 min"], [30, "30 min"], [0, "Never"]])}</div>
   <div class="set"><span>Sound effects</span>${seg("sfx", [[true, "On"], [false, "Off"]])}</div>
   <div class="set"><span>Voices: ${esc(enV?.name || "device default")}${hiV ? ", " + esc(hiV.name) : ""}</span><div class="seg"><button id="tst">Test voices</button></div></div>
+  <div class="set"><span>Your own voice: ${Rec.have.size ? Rec.have.size + " recorded" : "nothing recorded yet"}</span><div class="seg"><button id="rec">Record your voice</button></div></div>
   <h2>What she has seen</h2><div class="prog">${TOPICS.map(t => { const n = Object.keys(state.seen[t.id] || {}).length; return `<span>${t.en}</span><div><i style="width:${n / t.items.length * 100}%"></i></div><span>${n}/${t.items.length}</span>`; }).join("")}</div>
   ${hard.length ? `<h2>Worth practising</h2><p>She missed these more often than she found them: ${hard.map(x => esc(x.glyph || x.en)).join(", ")}.</p>` : ""}
   ${mins ? `<h2>Time played</h2><ul>${mins}</ul>` : ""}
@@ -23,10 +24,11 @@ ROUTES.parents = () => {
   <li><b>Repeat happily.</b> Asking for the same card ten times is how she learns.</li>
   <li><b>Hindi writing.</b> The app checks that she fills the letter, not the stroke order. Show her the order with your own finger first.</li></ul>
   <h2>Put it on a phone, iPad or Mac</h2><ul><li>iPhone and iPad: open in Safari, tap Share, then Add to Home Screen.</li><li>Android: open in Chrome, menu, then Install app.</li><li>Mac: Safari, File menu, Add to Dock. Chrome: the install icon in the address bar.</li><li>To keep her inside the app: Guided Access on iPhone and iPad, App pinning on Android.</li><li>No sound effects on an iPhone? Turn off silent mode.</li></ul>
-  <h2>Privacy</h2><p>No ads, accounts or tracking. Her name, stickers and progress stay on this device, so each phone keeps its own. The lettering is loaded from Google Fonts the first time you open the app.</p>
-  <p style="margin-top:26px"><button class="link" id="rs">Clear all progress on this device</button></p></main></div>`;
+  <h2>Privacy</h2><p>No ads, accounts or tracking. Her name, stickers, progress and your voice recordings stay on this device, so each phone keeps its own. The lettering is loaded from Google Fonts the first time you open the app.</p>
+  <p style="margin-top:26px"><button class="link" id="rs">Clear her name and progress (keeps recordings)</button></p></main></div>`;
   $("#back").onclick = () => go("#/"); $("#nm").oninput = e => { state.name = e.target.value.trim(); save(); };
   $$(".seg[data-k] button").forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; state[k] = JSON.parse(b.dataset.v); save(); $$("button", b.parentNode).forEach(x => x.setAttribute("aria-pressed", x === b)); });
   $("#tst").onclick = () => Voice.say([["en", `Hello${state.name ? ", " + state.name : ""}! A for apple.`], ["hi", "नमस्ते! क से कबूतर।"]]);
+  $("#rec").onclick = () => go("#/record/abc");
   $("#rs").onclick = () => { if (confirm("Clear her name, stickers and progress on this device?")) { state = FRESH(); save(); render(); } };
 };

@@ -29,15 +29,19 @@ const Voice = {
       if (m.length) return m.find(v => /enhanced|premium|google|natural/i.test(v.name)) || m.find(v => v.default) || m[0];
     }
   },
-  stop() { this.token++; if (window.speechSynthesis) speechSynthesis.cancel(); document.body.classList.remove("talking"); },
+  stop() { this.token++; Rec.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); document.body.classList.remove("talking"); },
   /* parts: [["en","Apple"],["hi","सेब"]] ; resolves when finished or interrupted */
   async say(parts) {
     this.stop(); const mine = this.token;
-    if (!window.speechSynthesis) return;
     if (!this.list.length) this.load();
     await new Promise(r => setTimeout(r, 40));
-    for (let [lang, text] of parts) {
+    /* ["rec", key, parts]: a family recording, with the parts Mithu says if it cannot be played */
+    const queue = [...parts];
+    while (queue.length) {
+      let [lang, text, backup] = queue.shift();
       if (mine !== this.token || !text) continue;
+      if (lang === "rec") { if (!(await Rec.play(text, () => mine === this.token))) queue.unshift(...backup); continue; }
+      if (!window.speechSynthesis) continue;
       const v = this.find(lang);
       if (state.name && !v?.localService) text = text.replaceAll(", " + state.name, ""); /* never send her name to an online voice */
       if (lang === "hi" && this.list.length && !v) continue;
@@ -58,9 +62,11 @@ if (window.speechSynthesis) { Voice.load(); speechSynthesis.addEventListener?.("
 const both = (en, hi) => state.lang === "en" ? [["en", en]] : state.lang === "hi" ? [["hi", hi]] : [["en", en], ["hi", hi]];
 const say = (en, hi) => Voice.say(both(en, hi));
 /* the short name of an item, used when it is tapped or matched */
-const nameParts = x => x.kind === "en" ? [["en", x.glyph + "."]] : x.kind === "hi" ? [["hi", x.glyph]] : both(x.en, x.hi);
+const nameParts = x => !["en", "hi", "num"].includes(x.kind) && Rec.have.has(x.key) ? [["rec", x.key, nameBase(x)]] : nameBase(x);
+const nameBase = x => x.kind === "en" ? [["en", x.glyph + "."]] : x.kind === "hi" ? [["hi", x.glyph]] : both(x.en, x.hi);
 /* the full introduction used on learning cards: the letter is spoken once only, "A for Apple" */
-const introParts = x => x.kind === "en" ? [["en", `${x.glyph}, for ${x.word}`]]
+const introParts = x => Rec.have.has(x.key) ? [["rec", x.key, introBase(x)]] : introBase(x);
+const introBase = x => x.kind === "en" ? [["en", `${x.glyph}, for ${x.word}`]]
   : x.kind === "hi" ? [["hi", x.word ? `${x.glyph} से ${x.word}` : x.glyph]]
   : x.s ? [...both(x.en, x.hi), ["en", x.s]] : both(x.en, x.hi);
 const PRAISE = [["Well done", "शाबाश"], ["Very good", "बहुत अच्छे"], ["Wonderful", "बहुत बढ़िया"], ["You did it", "वाह"]];
@@ -100,7 +106,7 @@ function render() {
   const [path, q] = (location.hash.slice(1) || "/").split("?"), [, name = "", arg] = path.split("/");
   const params = Object.fromEntries(new URLSearchParams(q || ""));
   app.className = ""; app.style.removeProperty("--c"); app.innerHTML = ""; window.scrollTo(0, 0);
-  if (Break.due() && name !== "parents") return Break.show();
+  if (Break.due() && !["parents", "record"].includes(name)) return Break.show();
   (ROUTES[name] || ROUTES[""])(arg, params);
 }
 addEventListener("hashchange", render);
