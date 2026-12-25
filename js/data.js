@@ -40,7 +40,7 @@ const withId = list => list.map(x => ({ id: x.en, kind: "pic", ...x }));
 const TOPICS = [
   { id:"num", en:"Numbers", hi:"गिनती", icon:"🔢", glyph:"123", color:"#e5386d", items:NUMBERS, game:true,
     tip:"Touch and count real things together: stairs, rotis, spoons." },
-  { id:"abc", en:"ABC", hi:"ए बी सी", glyph:"Abc", color:"#1f6fe5", items:LETTERS, game:true,
+  { id:"abc", en:"ABC", hi:"ए बी सी", glyph:"ABC", color:"#1f6fe5", items:LETTERS, game:true,
     tip:"Say the sound as well as the name: “B says b-b-ball”." },
   { id:"swar", en:"Hindi vowels", hi:"स्वर", glyph:"अआइ", color:"#c2410c", items:SWAR, game:true,
     tip:"Draw the letter with a finger in atta, sand or on her palm." },

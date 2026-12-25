@@ -9,7 +9,7 @@ const app = $("#app");
 
 /* ---------- saved on this device only ---------- */
 const KEY = "mithu.v1";
-const FRESH = () => ({ name: "", lang: "both", rate: 0.8, sfx: true, timer: 20, stickers: [], seen: {}, quiz: {}, level: {}, plan: { n: 0, step: 0, last: "" }, days: {} });
+const FRESH = () => ({ name: "", lang: "both", rate: 0.8, sfx: true, small: false, timer: 20, stickers: [], seen: {}, quiz: {}, level: {}, plan: { n: 0, step: 0, last: "" }, days: {} });
 let state = FRESH();
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };

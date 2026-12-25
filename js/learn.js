@@ -114,7 +114,7 @@ ROUTES.learn = (id, params) => {
   card();
 };
 function cardFace(x) {
-  if (x.kind === "en") return `<div class="gl"><b>${x.glyph}</b><b class="sm">${x.small}</b></div>${pic(x.e)}<h2>${x.word}</h2>`;
+  if (x.kind === "en") return `<div class="gl"><b>${x.glyph}</b>${state.small ? `<b class="sm">${x.small}</b>` : ""}</div>${pic(x.e)}<h2>${x.word}</h2>`;
   if (x.kind === "hi") return `<div class="gl hi" lang="hi"><b>${x.glyph}</b></div>${pic(x.e)}${x.word ? `<h2 lang="hi">${x.word}</h2>` : ""}`;
   if (x.kind === "num") return `<div class="nhead"><div class="gl"><b>${x.glyph}</b></div><h2>${label(x)}</h2></div><div class="count ${x.n > 10 ? "many" : ""}" style="--n:${x.n};--r5:${Math.ceil(x.n / 5)};--r10:${Math.ceil(x.n / 10)}"><div class="ten">${Array.from({ length: x.n }, () => `<button aria-label="Count">${pic(x.e)}</button>`).join("")}</div></div>`;
   if (x.kind === "color") return `<div class="paintdrop" style="background:${x.hex}"></div><div class="things">${[...new Intl.Segmenter().segment(x.things)].map(s => pic(s.segment)).join("")}</div><h2>${label(x)}</h2>`;

@@ -7,6 +7,7 @@ ROUTES.parents = () => {
   ${hiV ? "" : `<p class="warn"><b>No Hindi voice found on this device.</b> Hindi words will be silent until you add one. iPhone or iPad: Settings, Accessibility, Spoken Content, Voices, Hindi. Android: Settings, search “text-to-speech”, install Hindi voice data. Mac: System Settings, Accessibility, Spoken Content. Then reopen the app.</p>`}
   <div class="set"><label for="nm">Her name, for greetings and praise</label><input id="nm" maxlength="20" autocomplete="off" value="${esc(state.name)}" placeholder="Type her name"></div>
   <div class="set"><span>Language spoken</span>${seg("lang", [["both", "English + Hindi"], ["en", "English"], ["hi", "हिन्दी"]])}</div>
+  <div class="set"><span>Small letters on ABC cards</span>${seg("small", [[false, "Hide"], [true, "Show"]])}</div>
   <div class="set"><span>Speaking speed</span>${seg("rate", [[.65, "Slow"], [.8, "Normal"], [.95, "Fast"]])}</div>
   <div class="set"><span>Mithu gets sleepy after</span>${seg("timer", [[10, "10 min"], [20, "20 min"], [30, "30 min"], [0, "Never"]])}</div>
   <div class="set"><span>Sound effects</span>${seg("sfx", [[true, "On"], [false, "Off"]])}</div>
